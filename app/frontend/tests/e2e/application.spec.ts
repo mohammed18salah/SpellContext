@@ -27,6 +27,19 @@ test('workspace selects a live token, applies a suggestion and preserves input',
   await expect(page.getByText('No candidates found')).toBeVisible()
 })
 
+test('typing shows and clears inline spelling underlines without changing the sentence', async ({page}) => {
+  await page.goto('/#workspace')
+  const input = page.getByLabel('English sentence')
+  const marked = page.locator('.spelling-overlay .spelling-underline')
+  await input.fill('😀 The farm has ten acress of land.')
+  await expect(marked).toHaveText(['acress'])
+  await expect(marked).toHaveCSS('text-decoration-style', 'wavy')
+  await expect(input).toHaveValue('😀 The farm has ten acress of land.')
+  await input.fill('😀 The farm has ten acres of land.')
+  await expect(page.getByRole('button',{name:'acres',exact:true})).toBeVisible()
+  await expect(marked).toHaveCount(0)
+})
+
 test('model lab runs both acress probes and candidate explorer pages the complete pool', async ({page}) => {
   await page.goto('/#model-lab')
   await page.getByRole('button',{name:'Street',exact:true}).click()
@@ -91,6 +104,7 @@ test('production UI and API documentation load from local assets', async ({page}
   await page.goto(origin + '/')
   await expect(page.getByRole('heading',{name:'Correction workspace'})).toBeVisible()
   await expect(page.getByText('Models ready')).toBeVisible()
+  await page.getByRole('navigation',{name:'Primary'}).getByRole('link',{name:'Research',exact:true}).click()
   await page.getByRole('link',{name:'Research notes'}).click()
   await expect(page.getByRole('heading',{name:'Research',exact:true})).toBeVisible()
   await expect(page.getByRole('heading',{name:'Verified final evaluation'})).toBeVisible()

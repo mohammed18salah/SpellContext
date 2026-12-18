@@ -50,6 +50,7 @@ class Token(Contract):
 
 class Tokens(Contract):
     tokens: list[Token]
+    unknown_indices: list[int] | None = None
 
 
 class Score(Contract):

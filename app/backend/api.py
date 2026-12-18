@@ -28,8 +28,15 @@ def get_models(request: Request):
 
 
 @router.post("/tokenize", response_model=Tokens, tags=["Inference"])
-def select_tokens(payload: TextRequest):
-    return Tokens(tokens=tokenize(payload.text))
+def select_tokens(payload: TextRequest, request: Request):
+    tokens = tokenize(payload.text)
+    inference = request.app.state.inference
+    if inference is None:
+        return Tokens(tokens=tokens)
+    return Tokens(
+        tokens=tokens,
+        unknown_indices=[token.index for token in tokens if token.normalized not in inference.generator.vocabulary],
+    )
 
 
 @router.post("/correct/word", response_model=Correction, tags=["Inference"])

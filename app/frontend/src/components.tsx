@@ -1,8 +1,8 @@
-import { AlertCircle, ArrowRight, ChevronDown, CircleHelp, FlaskConical, LoaderCircle, ScanText } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import type { FormEvent, ReactNode } from 'react'
+import { AlertCircle, ArrowRight, ChevronDown, CircleHelp, LoaderCircle } from 'lucide-react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import type { FormEvent, ReactNode, UIEvent } from 'react'
 import { decimal, integer, modelNames, submit } from './api'
-import type { Candidate, Correction, ModelId, Token } from './api'
+import type { Candidate, Correction, ModelId, Token, Tokenization } from './api'
 
 export const probes = ['I walked acress the street.', 'The farm has ten acress of land.']
 
@@ -10,8 +10,8 @@ export function PageHeading({ title, description, children }: { title: string; d
   return <header className="page-heading"><div><h1>{title}</h1><p>{description}</p></div>{children}</header>
 }
 
-export function PanelHeading({ icon, title, detail }: { icon?: ReactNode; title: string; detail?: string }) {
-  return <header className="panel-heading">{icon && <span className="section-icon">{icon}</span>}<div><h2>{title}</h2>{detail && <p>{detail}</p>}</div></header>
+export function PanelHeading({ title, detail }: { title: string; detail?: string }) {
+  return <header className="panel-heading"><h2>{title}</h2>{detail && <p>{detail}</p>}</header>
 }
 
 export function Problem({ children, retry }: { children: ReactNode; retry?: () => void }) {
@@ -19,7 +19,7 @@ export function Problem({ children, retry }: { children: ReactNode; retry?: () =
 }
 
 export function Empty({ title, detail }: { title: string; detail: string }) {
-  return <div className="empty"><ScanText size={26} /><strong>{title}</strong><p>{detail}</p></div>
+  return <div className="empty"><strong>{title}</strong><p>{detail}</p></div>
 }
 
 export function Loading({ label = 'Loading' }: { label?: string }) {
@@ -33,27 +33,65 @@ export function ModelLabel({ id }: { id: ModelId }) {
 export type InputPayload = { mode: 'word'; word: string } | { mode: 'context'; text: string; position: number }
 
 type CorrectionFormProps = { onSubmit: (value: InputPayload) => void; onChange?: () => void; onCancel: () => void; busy: boolean;
-  defaultMode?: 'word' | 'context'; actionLabel?: string; exampleLabel?: string; children?: ReactNode }
+  defaultMode?: 'word' | 'context'; actionLabel?: string; exampleLabel?: string; markSpelling?: boolean; children?: ReactNode }
+
+function SpellingEditor({ value, marks, description, onChange }: {
+  value: string
+  marks: Token[]
+  description?: string
+  onChange: (text: string) => void
+}) {
+  const input = useRef<HTMLTextAreaElement>(null)
+  const overlay = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (input.current && overlay.current) overlay.current.scrollTop = input.current.scrollTop
+  }, [value, marks.length])
+
+  function syncScroll(event: UIEvent<HTMLTextAreaElement>) {
+    if (overlay.current) overlay.current.scrollTop = event.currentTarget.scrollTop
+  }
+
+  const fragments: ReactNode[] = []
+  let end = 0
+  for (const mark of marks) {
+    fragments.push(value.slice(end, mark.start),
+      <span className="spelling-underline" key={mark.index}>{value.slice(mark.start, mark.end)}</span>)
+    end = mark.end
+  }
+  fragments.push(value.slice(end), '\u200b')
+
+  return <div className="sentence-editor">
+    <div aria-hidden="true" className="spelling-overlay" ref={overlay}>{fragments}</div>
+    <textarea id="input-sentence" ref={input} value={value} maxLength={4000} onChange={e => onChange(e.target.value)}
+      onScroll={syncScroll} rows={3} lang="en" spellCheck={false} placeholder="Enter an English sentence"
+      aria-describedby={description} />
+  </div>
+}
 
 export function CorrectionForm({ onSubmit, onChange, onCancel, busy, defaultMode = 'context', actionLabel = 'Analyze selected token',
-  exampleLabel = 'Example sentence', children }: CorrectionFormProps) {
+  exampleLabel = 'Example sentence', markSpelling = false, children }: CorrectionFormProps) {
   const [mode, setMode] = useState(defaultMode)
   const [word, setWord] = useState('')
   const [text, setText] = useState(probes[1])
-  const [tokens, setTokens] = useState<Token[]>([])
+  const [tokenization, setTokenization] = useState<Tokenization | null>(null)
   const [position, setPosition] = useState<number | null>(null)
   const [tokenError, setTokenError] = useState<string | null>(null)
   const [tokenLoading, setTokenLoading] = useState(false)
   const [tokenRevision, setTokenRevision] = useState(0)
+  const spellingHelp = useId()
+  const suspectToken = useId()
+  const tokens = tokenization?.tokens ?? []
+  const unknown = new Set(markSpelling ? tokenization?.unknown_indices : undefined)
+  const markedTokens = tokens.filter(token => unknown.has(token.index))
 
   useEffect(() => {
     if (mode !== 'context' || !text.trim()) return
     const controller = new AbortController()
     const tick = window.setTimeout(() => {
       setTokenLoading(true)
-      submit<{ tokens: Token[] }>('/tokenize', { text }, controller.signal).then(result => {
-        if (!controller.signal.aborted) { setTokens(result.tokens); setTokenError(null) }
-      }).catch((error: Error) => { if (!controller.signal.aborted) { setTokens([]); setTokenError(error.message) } }).finally(() => {
+      submit<Tokenization>('/tokenize', { text }, controller.signal).then(result => {
+        if (!controller.signal.aborted) { setTokenization(result); setTokenError(null) }
+      }).catch((error: Error) => { if (!controller.signal.aborted) { setTokenization(null); setTokenError(error.message) } }).finally(() => {
         if (!controller.signal.aborted) setTokenLoading(false)
       })
     }, 140)
@@ -62,7 +100,7 @@ export function CorrectionForm({ onSubmit, onChange, onCancel, busy, defaultMode
 
   function editText(value: string) {
     if (value === text) return
-    setText(value); setTokens([]); setTokenError(null); setTokenLoading(false); setPosition(null); onChange?.()
+    setText(value); setTokenization(null); setTokenError(null); setTokenLoading(false); setPosition(null); onChange?.()
   }
   function chooseMode(value: 'word' | 'context') {
     if (value === mode) return
@@ -82,11 +120,21 @@ export function CorrectionForm({ onSubmit, onChange, onCancel, busy, defaultMode
     </div>
     {mode === 'context' ? <>
       <div className="field-label"><label htmlFor="input-sentence">English sentence</label><span>{text.length} / 4,000</span></div>
-      <textarea id="input-sentence" value={text} maxLength={4000} onChange={e => editText(e.target.value)} rows={3} spellCheck={false} placeholder="Enter an English sentence" />
+      {markSpelling
+        ? <SpellingEditor value={text} marks={markedTokens} description={spellingHelp} onChange={editText} />
+        : <textarea id="input-sentence" value={text} maxLength={4000} onChange={e => editText(e.target.value)} rows={3} spellCheck={false} placeholder="Enter an English sentence" />}
+      {markSpelling && <p className="spelling-help" id={spellingHelp}>
+        Red underlines mark words outside the model vocabulary. Select a word below for suggestions.
+      </p>}
       <div className="examples"><span>{exampleLabel}</span>{probes.map((probe, i) => <button type="button" className="text-button" key={probe} onClick={() => editText(probe)}>{i === 0 ? 'Street' : 'Farm'}</button>)}</div>
       <div className="token-area"><div className="field-label"><strong>Select a token</strong><span>{tokens.length ? `${tokens.length} selectable` : ''}</span></div>
+        {markedTokens.length > 0 && <span className="sr-only" id={suspectToken}>Possible misspelling</span>}
         {tokenError ? <Problem retry={() => { setTokenError(null); setTokenRevision(r => r + 1) }}>{tokenError}</Problem> :
-          tokens.length ? <div className="token-list" aria-label="Sentence tokens">{tokens.map(token => <button key={token.index} type="button" aria-pressed={position === token.index} onClick={() => { setPosition(token.index); onChange?.() }}>{token.text}</button>)}</div> :
+          tokens.length ? <div className="token-list" aria-label="Sentence tokens">{tokens.map(token => <button key={token.index} type="button" aria-pressed={position === token.index}
+            aria-describedby={unknown.has(token.index) ? suspectToken : undefined}
+            onClick={() => { setPosition(token.index); onChange?.() }}>
+            {unknown.has(token.index) ? <span className="spelling-underline">{token.text}</span> : token.text}
+          </button>)}</div> :
           tokenLoading || text.trim() ? <p className="token-hint">{tokenLoading ? 'Reading English tokens…' : 'Enter text with selectable English words.'}</p> : <p className="token-hint">Tokens appear here as you enter a sentence.</p>}
       </div>
     </> : <>
@@ -95,7 +143,7 @@ export function CorrectionForm({ onSubmit, onChange, onCancel, busy, defaultMode
       <div className="examples"><span>Try a spelling</span>{['teh', 'sentnce', 'acress'].map(value => <button type="button" className="text-button" key={value} onClick={() => { setWord(value); onChange?.() }}>{value}</button>)}</div>
     </>}
     {children}
-    <div className="form-footer"><span><FlaskConical size={14} /> Frozen model inference</span><div>
+    <div className="form-footer"><span>Local model inference</span><div>
       {busy && <button type="button" className="secondary" onClick={onCancel}>Cancel</button>}
       <button type="submit" className="primary" disabled={!enabled || busy}>{busy ? <Loading label="Analyzing" /> : <>{mode === 'word' && actionLabel === 'Analyze selected token' ? 'Analyze word' : actionLabel}<ArrowRight size={17} /></>}</button>
     </div></div>

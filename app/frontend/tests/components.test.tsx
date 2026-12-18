@@ -35,6 +35,21 @@ describe('correction form', () => {
     fireEvent.click(screen.getByRole('button',{name:'Cancel'}))
     expect(cancel).toHaveBeenCalledOnce()
   })
+
+  it('underlines unknown spans in the editor and clears stale marks on edit', async () => {
+    const source = '😀acress.'
+    const fetcher = vi.fn(async () => new Response(JSON.stringify({tokens:[token], unknown_indices:[0]})))
+    vi.stubGlobal('fetch', fetcher)
+    const {container} = render(<CorrectionForm markSpelling onSubmit={()=>{}} onCancel={()=>{}} busy={false}/>)
+    const input = screen.getByLabelText('English sentence')
+    fireEvent.change(input,{target:{value:source}})
+    expect(await screen.findByRole('button',{name:/^acress$/})).toHaveAccessibleDescription('Possible misspelling')
+    expect(container.querySelector('.spelling-overlay .spelling-underline')).toHaveTextContent('acress')
+    expect(container.querySelector('.spelling-overlay')).toHaveTextContent(source)
+    expect(input).toHaveValue(source)
+    fireEvent.change(input,{target:{value:'😀acres.'}})
+    expect(container.querySelector('.spelling-overlay .spelling-underline')).toBeNull()
+  })
 })
 
 it('applies a suggestion only over the UTF-16 span', () => {

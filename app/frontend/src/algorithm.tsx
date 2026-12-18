@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, ArrowRight, BookOpen, FlaskConical, GitBranch, Play, Search, Waypoints } from 'lucide-react'
+import { ArrowLeft, ArrowRight, GitBranch, FlaskConical, Play } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { decimal, modelNames, probability, submit } from './api'
 import type { Correction, Explanation, ModelId } from './api'
@@ -41,7 +41,7 @@ function EditPanel() {
   const visible = frame?.after ?? explanation?.source ?? ''
 
   return <div className="work-grid algorithm-grid">
-    <section className="panel"><PanelHeading icon={<GitBranch size={20} />} title="Edit path" detail="Inspect a shortest replayable script within two edits." />
+    <section className="panel"><PanelHeading title="Edit path" detail="Inspect a shortest replayable script within two edits." />
       <div className="panel-padding"><div className="example-pills">{examples.map(example => <button key={example.label} className="secondary compact" onClick={() => {setSource(example.source);setTarget(example.target);inspect(example.source,example.target)}}>{example.label}</button>)}</div>
         <form onSubmit={event => {event.preventDefault();inspect(source,target)}}><div className="edit-inputs"><label>Source<input value={source} maxLength={24} spellCheck={false} onChange={e => {setSource(e.target.value);action.cancel(true);setPlaying(false);setStep(0)}}/></label>
           <label>Target<input value={target} maxLength={24} spellCheck={false} onChange={e => {setTarget(e.target.value);action.cancel(true);setPlaying(false);setStep(0)}}/></label></div>
@@ -59,8 +59,8 @@ function EditPanel() {
           </>}</div>}
       </div>
     </section>
-    <section className="panel"><PanelHeading icon={<Waypoints size={20} />} title="Prefix distance matrix" detail="Unrestricted DL costs for pairs of prefixes, including the empty prefix."/>
-      {explanation ? <><div className="matrix-wrap"><table className="matrix"><thead><tr><th scope="col">Source ↓</th>{['∅',...explanation.target.split('')].map((letter,i) => <th scope="col" key={i}>{letter}</th>)}</tr></thead>
+    <section className="panel"><PanelHeading title="Prefix distance matrix" detail="Unrestricted DL costs for pairs of prefixes, including the empty prefix."/>
+      {explanation ? <><div className="matrix-wrap" role="region" tabIndex={0} aria-label="Prefix distance matrix"><table className="matrix"><thead><tr><th scope="col">Source ↓</th>{['∅',...explanation.target.split('')].map((letter,i) => <th scope="col" key={i}>{letter}</th>)}</tr></thead>
         <tbody>{explanation.matrix.map((row,i) => <tr key={i}><th scope="row">{i ? explanation.source[i-1] : '∅'}</th>{row.map((value,j) => <td key={j} className={i === explanation.source.length && j === explanation.target.length ? 'matrix-answer' : ''}>{value}</td>)}</tr>)}</tbody></table></div>
         <p className="panel-padding muted note">Transposition can reference earlier matching positions. This is a prefix-cost matrix, and the highlighted terminal cell is the full-string distance.</p></> : <Empty title="Compute a word pair" detail="The matrix shows the distance between each source prefix and each target prefix."/>}
     </section>
@@ -71,11 +71,11 @@ function RankingPanel() {
   const action = useAction<Correction>()
   const row = action.value?.candidates.find(candidate => candidate.word === (action.value?.top3.M2 ?? action.value?.top3.M1)?.[0])
   return <div className="work-grid">
-    <section className="panel"><PanelHeading icon={<Search size={20}/>} title="Observe a correction" detail="Run a query through the actual retrieval and ranking stages."/>
+    <section className="panel editor-panel"><PanelHeading title="Observe a correction" detail="Run a query through the actual retrieval and ranking stages."/>
       <CorrectionForm actionLabel="Trace ranking" busy={action.busy} onCancel={() => action.cancel()} onChange={() => action.cancel(true)} onSubmit={value => {void action.run(signal => submit('/compare',value,signal))}}/>
       {action.error && <div className="panel-padding"><Problem>{action.error}</Problem></div>}
     </section>
-    <section className="panel"><PanelHeading icon={<BookOpen size={20}/>} title="From edits to ranks"/>
+    <section className="panel reference-panel"><PanelHeading title="From edits to ranks"/>
       <div className="panel-padding"><ol className="flow-list">
         <li><span>1</span><div><strong>Deletion signatures</strong><p>Intersect signatures of the normalized spelling with the frozen vocabulary index.</p></div></li>
         <li><span>2</span><div><strong>Exact DL verification</strong><p>{action.value ? `${action.value.candidates.filter(c=>c.edit_distance === 1).length} distance-one and ${action.value.candidates.filter(c=>c.edit_distance === 2).length} distance-two candidates.` : 'Keep candidates within one or two edits.'}</p></div></li>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArrowDownUp, ArrowUpRight, BookOpen, Check, ChevronLeft, ChevronRight, CircleHelp, FlaskConical, ListFilter, ScanText, Search, SlidersHorizontal, Sparkles, Target } from 'lucide-react'
+import { ArrowDownUp, ArrowUpRight, Check, ChevronLeft, ChevronRight, CircleHelp, Search } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { decimal, integer, probability, replaceToken, submit } from './api'
 import type { Candidate, Correction, Metrics, ModelId, Models } from './api'
@@ -28,11 +28,11 @@ export function Workspace({ models }: { models: Models | null }) {
   }
   const validated = research.value?.final_test[1]
   return <>
-    <PageHeading title="Correction workspace" description="Select an English word and inspect how frequency, spelling edits, and nearby words rank its corrections." />
+    <PageHeading title="Correction workspace" description="Analyze a word on its own or select it in a sentence to compare ranked corrections." />
     <div className="work-grid">
-      <section className="panel">
-        <PanelHeading icon={<ScanText size={20} />} title="Input" detail="Choose a correction mode, then submit one word." />
-        <CorrectionForm onSubmit={run} onChange={clear} busy={action.busy} onCancel={() => action.cancel()} />
+      <section className="panel editor-panel">
+        <PanelHeading title="Input" />
+        <CorrectionForm markSpelling onSubmit={run} onChange={clear} busy={action.busy} onCancel={() => action.cancel()} />
         {applied && <motion.div initial={reduced ? false : { opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="preview" role="status">
           <strong><Check size={16} /> Applied suggestion</strong>
           <div><span>Original</span><p>{applied.original}</p></div>
@@ -41,20 +41,20 @@ export function Workspace({ models }: { models: Models | null }) {
         </motion.div>}
       </section>
       <section className="panel output-panel" aria-label="Model results">
-        <PanelHeading icon={<Sparkles size={19} />} title="Model output" detail="Top-3 suggestions from the frozen models." />
+        <PanelHeading title="Model output" detail="Top-3 suggestions from the active models." />
         {action.busy ? <div className="panel-state"><Loading label="Scoring the retrieved candidates" /></div> :
           action.error ? <div className="panel-padding"><Problem>{action.error}</Problem></div> :
           action.value ? <Output result={action.value} onApply={apply} /> :
-          <div className="panel-state"><div className="output-empty"><span className="empty-icon"><Target size={29} /></span><h3>{action.notice ?? 'Ready for a correction'}</h3>
+          <div className="panel-state"><div className="output-empty"><h3>{action.notice ?? 'Ready for a correction'}</h3>
             <p>Select a token and run the models to compare their ranked suggestions.</p></div></div>}
         <div className="output-footer"><CircleHelp size={15} /> Suggestions are ranked by log score.</div>
       </section>
     </div>
     <section className="workspace-data" aria-label="Frozen model and research evidence">
-      <div className="workspace-fact"><ListFilter size={20} /><div><span>Training vocabulary</span><strong>{models ? integer(models.vocabulary_size) : '—'}</strong><small>Frozen Norvig word types</small></div></div>
-      <div className="workspace-fact"><SlidersHorizontal size={20} /><div><span>Candidate radius</span><strong>{models ? models.max_distance : '—'} <small>edits</small></strong><small>Unrestricted Damerau–Levenshtein</small></div></div>
-      <div className="workspace-fact"><FlaskConical size={20} /><div><span>Contextual test Top-1</span><strong>{validated ? `${decimal(validated.models[1].top1)}%` : '—'}</strong><small>{validated ? `M2 · ${integer(validated.pairs)} held-out examples` : 'Frozen test evidence'}</small></div></div>
-      <a className="workspace-evidence" href="#analytics"><BookOpen size={21} /><span>Research evidence<small>Validation and held-out results</small></span><ArrowUpRight size={16} /></a>
+      <div className="workspace-fact"><span>Training vocabulary</span><strong>{models ? integer(models.vocabulary_size) : '—'}</strong><small>Word types in the active model</small></div>
+      <div className="workspace-fact"><span>Candidate radius</span><strong>{models ? models.max_distance : '—'} <small>edits</small></strong><small>Unrestricted Damerau–Levenshtein</small></div>
+      <div className="workspace-fact"><span>Contextual test Top-1</span><strong>{validated ? `${decimal(validated.models[1].top1)}%` : '—'}</strong><small>{validated ? `M2 · ${integer(validated.pairs)} held-out examples` : 'Frozen test evidence'}</small></div>
+      <a className="workspace-evidence" href="#analytics"><span>Research evidence<small>Validation and held-out results</small></span><ArrowUpRight size={16} aria-hidden="true" /></a>
     </section>
   </>
 }
@@ -96,7 +96,7 @@ function CandidateTable({ result, onSelect, forLab = false }: { result: Correcti
     <div className="table-controls"><label className="search-field"><Search size={16} /><input aria-label="Find a candidate" placeholder="Find a candidate" value={search} onChange={e => {setSearch(e.target.value);setPage(0)}} /></label>
       <label className="filter-field"><span>Edit distance</span><select value={distance} onChange={e => {setDistance(e.target.value);setPage(0)}}><option value="all">All distances</option><option value="1">Distance 1</option><option value="2">Distance 2</option></select></label>
       <p>{integer(result.candidate_count)} retrieved · {integer(filtered.length)} match</p></div>
-    <div className="table-scroll"><table><thead><tr>{headers.map(header => <th key={header.key} scope="col" aria-sort={sort.key === header.key ? sort.ascending ? 'ascending' : 'descending' : 'none'}><button onClick={() => {setSort({key:header.key,ascending:sort.key === header.key ? !sort.ascending : !['prior','error','score'].includes(header.key)});setPage(0)}}>{header.name}<ArrowDownUp size={12} /></button></th>)}{forLab && m2 && <th scope="col">M1 → M2</th>}</tr></thead>
+    <div className="table-scroll" role="region" tabIndex={0} aria-label="Candidate rankings"><table><thead><tr>{headers.map(header => <th key={header.key} scope="col" aria-sort={sort.key === header.key ? sort.ascending ? 'ascending' : 'descending' : 'none'}><button onClick={() => {setSort({key:header.key,ascending:sort.key === header.key ? !sort.ascending : !['prior','error','score'].includes(header.key)});setPage(0)}}>{header.name}<ArrowDownUp size={12} /></button></th>)}{forLab && m2 && <th scope="col">M1 → M2</th>}</tr></thead>
       <tbody>{shown.map(row => {
         const change = row.scores.M2 && row.scores.M1 ? row.scores.M1.rank-row.scores.M2.rank : null
         return <tr key={row.word}><th scope="row">{onSelect ? <button className="text-button" onClick={() => onSelect(row.word)}>{row.word}</button> : row.word}</th><td><span className="distance-dot">{row.edit_distance}</span></td><td>{probability(row.unigram_probability)}</td><td>{probability(row.error_likelihood)}</td>
@@ -116,10 +116,10 @@ export function ComparisonPage({ lab }: { lab: boolean }) {
   return <>
     <PageHeading title={lab ? 'Model lab' : 'Candidate explorer'} description={lab ? 'Compare real M0, M1, and M2 rankings and inspect what each term contributes.' : 'Search and sort the complete frozen-vocabulary candidate pool for a selected spelling.'} />
     <div className="work-grid">
-      <section className="panel"><PanelHeading icon={lab ? <FlaskConical size={20} /> : <Search size={20} />} title={lab ? 'Model experiment' : 'Candidate query'} detail="Select a token or enter a single spelling." />
+      <section className="panel editor-panel"><PanelHeading title={lab ? 'Model experiment' : 'Candidate query'} />
         <CorrectionForm actionLabel={lab ? 'Compare models' : 'Retrieve candidates'} exampleLabel="Acress probes" onSubmit={data => {setChosen(null); void action.run(signal => submit(lab ? '/compare' : '/candidates', data, signal))}} onChange={() => {setChosen(null);action.cancel(true)}} onCancel={() => action.cancel()} busy={action.busy} />
       </section>
-      <section className="panel"><PanelHeading icon={<ListFilter size={20} />} title={lab ? 'Score decomposition' : 'Retrieval policy'} detail={lab ? 'Select a candidate in the rankings to inspect its terms.' : 'The same exact-distance set for all applicable models.'} />
+      <section className="panel reference-panel"><PanelHeading title={lab ? 'Score decomposition' : 'Retrieval policy'} detail={lab ? 'Select a candidate in the rankings to inspect its terms.' : 'The same exact-distance set for all applicable models.'} />
         <div className="panel-padding">
           {lab ? <><Formulae candidate={candidate} />{candidate && <><p className="candidate-caption">Inspecting <strong>{candidate.word}</strong> · edit distance {candidate.edit_distance}</p>
             <dl className="score-parts"><div><dt>Log prior</dt><dd>{decimal(candidate.log_prior, 4)}</dd></div><div><dt>Log channel</dt><dd>{decimal(candidate.scores.M1?.log_error_likelihood, 4)}</dd></div>

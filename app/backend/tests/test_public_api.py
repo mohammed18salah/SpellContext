@@ -34,6 +34,22 @@ def test_public_context_requires_a_position(client):
     assert response.status_code == 422
 
 
+@pytest.mark.parametrize(("sentence", "replacement"), [
+    ("The farm has ten acress of land.", "acres"),
+    ("I walked acress the street.", "across"),
+])
+def test_public_tokenization_marks_only_words_outside_demo_vocabulary(client, sentence, replacement):
+    original = "😀 " + sentence
+    result = client.post("/api/tokenize", json={"text": original}).json()
+    marked = [result["tokens"][index] for index in result["unknown_indices"]]
+    assert [token["text"] for token in marked] == ["acress"]
+    utf16 = original.encode("utf-16-le")
+    token = marked[0]
+    assert utf16[2 * token["start"]:2 * token["end"]].decode("utf-16-le") == "acress"
+    corrected = client.post("/api/tokenize", json={"text": original.replace("acress", replacement)}).json()
+    assert corrected["unknown_indices"] == []
+
+
 def test_demo_shares_pool_between_models(client):
     result = client.post("/api/compare", json={
         "mode": "context", "text": "The farm has ten acress of land.", "position": 4,

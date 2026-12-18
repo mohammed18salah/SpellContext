@@ -2,6 +2,7 @@ export type ModelId = 'M0' | 'M1' | 'M2'
 export const modelNames: Record<ModelId, string> = { M0: 'Unigram frequency', M1: 'Noisy channel', M2: 'Bigram context' }
 
 export type Token = { index: number; text: string; normalized: string; start: number; end: number; sentence: number }
+export type Tokenization = { tokens: Token[]; unknown_indices?: number[] | null }
 export type Score = { rank: number; log_score: number | null; log_error_likelihood: number | null;
   left_log_probability: number | null; right_log_probability: number | null; weighted_context: number | null }
 export type Candidate = { word: string; edit_distance: number; log_prior: number; unigram_probability: number;
@@ -10,7 +11,8 @@ export type Correction = { mode: 'word' | 'context'; original_input: string; obs
   selected_token: Token | null; left_context: string | null; right_context: string | null; candidate_count: number;
   candidates: Candidate[]; top3: Partial<Record<ModelId, string[]>>; status: 'ok' | 'no_candidates' | 'no_finite_suggestions';
   duration_ms: number; lexical_cache_hit: boolean }
-export type Health = { model_mode?: "demo" | "frozen" | "reconstructed"; status: 'ready' | 'unavailable'; models_ready: boolean; evidence_ready: boolean; message: string | null }
+export type Health = { status: 'ready' | 'unavailable'; models_ready: boolean; evidence_ready: boolean;
+  message: string | null; model_mode?: 'demo' | 'frozen' | 'reconstructed' }
 export type Models = { models: { id: ModelId; name: string; artifact_sha256: string }[]; vocabulary_size: number;
   max_distance: number; include_original: boolean; alpha: number; context_weight: number; startup_ms: number }
 export type Cohort = { id: string; label: string; split: string; dataset: string; pairs: number; covered: number; coverage: number;
