@@ -1,0 +1,101 @@
+import { expect, test, type Page } from '@playwright/test'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+
+async function capture(page: Page, name: string) {
+  if (process.env.SPELLCONTEXT_CAPTURE !== '1') return
+  const directory = resolve('../../evidence/screenshots/phase10')
+  await mkdir(directory, {recursive:true})
+  await page.evaluate(async () => { await document.fonts.ready })
+  await page.screenshot({path:resolve(directory,`${name}.png`),fullPage:true,animations:'disabled'})
+}
+
+test('workspace selects a live token, applies a suggestion and preserves input', async ({page}) => {
+  await page.goto('/')
+  await expect(page.getByText('Models ready')).toBeVisible()
+  await expect(page.getByRole('button',{name:'Analyze selected token'})).toBeDisabled()
+  await page.getByRole('button',{name:'acress',exact:true}).click()
+  await page.getByRole('button',{name:'Analyze selected token'}).click()
+  await expect(page.getByRole('button',{name:'Apply acres from M2'})).toBeVisible()
+  await page.getByRole('button',{name:'Apply acres from M2'}).click()
+  await expect(page.getByText('The farm has ten acres of land.',{exact:true})).toBeVisible()
+  await expect(page.getByLabel('English sentence')).toHaveValue('The farm has ten acress of land.')
+  await capture(page,'01-workspace')
+  await page.getByRole('button',{name:'Isolated word'}).click()
+  await page.getByLabel('Observed spelling').fill('zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz')
+  await page.getByRole('button',{name:'Analyze word'}).click()
+  await expect(page.getByText('No candidates found')).toBeVisible()
+})
+
+test('model lab runs both acress probes and candidate explorer pages the complete pool', async ({page}) => {
+  await page.goto('/#model-lab')
+  await page.getByRole('button',{name:'Street',exact:true}).click()
+  await page.getByRole('button',{name:'acress',exact:true}).click()
+  await page.getByRole('button',{name:'Compare models'}).click()
+  await expect(page.getByRole('heading',{name:'Rankings for “acress”'})).toBeVisible()
+  await expect(page.getByText('Inspecting').locator('strong')).toHaveText('across')
+  await page.getByRole('button',{name:'Farm',exact:true}).click()
+  await page.getByRole('button',{name:'acress',exact:true}).click()
+  await page.getByRole('button',{name:'Compare models'}).click()
+  await expect(page.getByText('Inspecting').locator('strong')).toHaveText('acres')
+  await capture(page,'02-model-lab')
+  await page.getByRole('link',{name:'Candidate explorer'}).click()
+  await page.getByRole('button',{name:'acress',exact:true}).click()
+  await page.getByRole('button',{name:'Retrieve candidates'}).click()
+  await expect(page.getByText(/retrieved · .*match/)).toBeVisible()
+  await capture(page,'06-candidate-explorer')
+  await page.getByLabel('Find a candidate').fill('qzzzz')
+  await expect(page.getByText('No candidates match these filters')).toBeVisible()
+  await page.getByLabel('Find a candidate').fill('acres')
+  await expect(page.getByRole('rowheader',{name:'acres',exact:true})).toBeVisible()
+})
+
+test('analytics and error analysis display audited evidence', async ({page}) => {
+  await page.goto('/#analytics')
+  await expect(page.getByText('58.50%',{exact:true})).toBeVisible()
+  await expect(page.getByText('38.17%',{exact:true})).toBeVisible()
+  await capture(page,'03-analytics')
+  await page.getByRole('button',{name:'Validation',exact:true}).click()
+  await expect(page.getByText('57.12%',{exact:true})).toBeVisible()
+  await page.getByRole('link',{name:'Error analysis'}).click()
+  await page.getByRole('button',{name:/Contextual regression.*firday/}).click()
+  await expect(page.getByRole('heading',{name:'firday → friday'})).toBeVisible()
+  await expect(page.getByText('Linguistic hypothesis')).toBeVisible()
+  await capture(page,'04-error-analysis')
+})
+
+test('unrestricted DL visualization, tablet layout, and network failure state', async ({page}) => {
+  await page.goto('/#algorithm')
+  await page.getByRole('button',{name:'Unrestricted DL',exact:true}).click()
+  await expect(page.getByLabel('Step 0: ca')).toBeVisible()
+  await page.getByRole('button',{name:'Next edit'}).click()
+  await expect(page.getByLabel('Step 1: ac')).toBeVisible()
+  await page.getByRole('button',{name:'Next edit'}).click()
+  await expect(page.getByLabel('Step 2: abc')).toBeVisible()
+  await capture(page,'05-algorithm')
+  await page.setViewportSize({width:768,height:1024})
+  await page.getByRole('link',{name:'Workspace',exact:true}).click()
+  await expect(page.getByRole('heading',{name:'Correction workspace'})).toBeVisible()
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBe(768)
+  await page.route('**/api/correct/word', route=>route.abort())
+  await page.getByRole('button',{name:'Isolated word'}).click()
+  await page.getByLabel('Observed spelling').fill('contexxt')
+  await page.getByRole('button',{name:'Analyze word'}).click()
+  await expect(page.getByRole('alert')).toContainText('The local API could not be reached')
+})
+
+test('production UI and API documentation load from local assets', async ({page}) => {
+  const origin = `http://127.0.0.1:${process.env.SPELLCONTEXT_BACKEND_PORT ?? '8765'}`
+  const nonLocal: string[] = []
+  page.on('request', req => { if (!req.url().startsWith(origin + '/')) nonLocal.push(req.url()) })
+  await page.goto(origin + '/')
+  await expect(page.getByRole('heading',{name:'Correction workspace'})).toBeVisible()
+  await expect(page.getByText('Models ready')).toBeVisible()
+  await page.getByRole('link',{name:'Research notes'}).click()
+  await expect(page.getByRole('heading',{name:'Research',exact:true})).toBeVisible()
+  await expect(page.getByRole('heading',{name:'Verified final evaluation'})).toBeVisible()
+  await capture(page,'07-research')
+  await page.goto(origin + '/docs')
+  await expect(page.getByRole('heading',{name:/^SpellContext Local API/})).toBeVisible()
+  expect(nonLocal).toEqual([])
+})
