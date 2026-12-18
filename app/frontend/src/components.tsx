@@ -1,0 +1,136 @@
+import { AlertCircle, ArrowRight, ChevronDown, CircleHelp, FlaskConical, LoaderCircle, ScanText } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import type { FormEvent, ReactNode } from 'react'
+import { decimal, integer, modelNames, submit } from './api'
+import type { Candidate, Correction, ModelId, Token } from './api'
+
+export const probes = ['I walked acress the street.', 'The farm has ten acress of land.']
+
+export function PageHeading({ title, description, children }: { title: string; description: string; children?: ReactNode }) {
+  return <header className="page-heading"><div><h1>{title}</h1><p>{description}</p></div>{children}</header>
+}
+
+export function PanelHeading({ icon, title, detail }: { icon?: ReactNode; title: string; detail?: string }) {
+  return <header className="panel-heading">{icon && <span className="section-icon">{icon}</span>}<div><h2>{title}</h2>{detail && <p>{detail}</p>}</div></header>
+}
+
+export function Problem({ children, retry }: { children: ReactNode; retry?: () => void }) {
+  return <div role="alert" className="feedback error"><AlertCircle size={18} /><div>{children}</div>{retry && <button className="secondary compact" onClick={retry}>Retry</button>}</div>
+}
+
+export function Empty({ title, detail }: { title: string; detail: string }) {
+  return <div className="empty"><ScanText size={26} /><strong>{title}</strong><p>{detail}</p></div>
+}
+
+export function Loading({ label = 'Loading' }: { label?: string }) {
+  return <span role="status" className="loading"><LoaderCircle size={17} className="spinner" />{label}</span>
+}
+
+export function ModelLabel({ id }: { id: ModelId }) {
+  return <span className={`model-label model-${id.toLowerCase()}`}>{id}</span>
+}
+
+export type InputPayload = { mode: 'word'; word: string } | { mode: 'context'; text: string; position: number }
+
+type CorrectionFormProps = { onSubmit: (value: InputPayload) => void; onChange?: () => void; onCancel: () => void; busy: boolean;
+  defaultMode?: 'word' | 'context'; actionLabel?: string; exampleLabel?: string; children?: ReactNode }
+
+export function CorrectionForm({ onSubmit, onChange, onCancel, busy, defaultMode = 'context', actionLabel = 'Analyze selected token',
+  exampleLabel = 'Example sentence', children }: CorrectionFormProps) {
+  const [mode, setMode] = useState(defaultMode)
+  const [word, setWord] = useState('')
+  const [text, setText] = useState(probes[1])
+  const [tokens, setTokens] = useState<Token[]>([])
+  const [position, setPosition] = useState<number | null>(null)
+  const [tokenError, setTokenError] = useState<string | null>(null)
+  const [tokenLoading, setTokenLoading] = useState(false)
+  const [tokenRevision, setTokenRevision] = useState(0)
+
+  useEffect(() => {
+    if (mode !== 'context' || !text.trim()) return
+    const controller = new AbortController()
+    const tick = window.setTimeout(() => {
+      setTokenLoading(true)
+      submit<{ tokens: Token[] }>('/tokenize', { text }, controller.signal).then(result => {
+        if (!controller.signal.aborted) { setTokens(result.tokens); setTokenError(null) }
+      }).catch((error: Error) => { if (!controller.signal.aborted) { setTokens([]); setTokenError(error.message) } }).finally(() => {
+        if (!controller.signal.aborted) setTokenLoading(false)
+      })
+    }, 140)
+    return () => { window.clearTimeout(tick); controller.abort() }
+  }, [mode, text, tokenRevision])
+
+  function editText(value: string) {
+    if (value === text) return
+    setText(value); setTokens([]); setTokenError(null); setTokenLoading(false); setPosition(null); onChange?.()
+  }
+  function chooseMode(value: 'word' | 'context') {
+    if (value === mode) return
+    setMode(value); setPosition(null); setTokenError(null); setTokenLoading(false); onChange?.()
+  }
+  function send(event: FormEvent) {
+    event.preventDefault()
+    if (busy) return
+    if (mode === 'word' && word.trim()) onSubmit({ mode, word })
+    if (mode === 'context' && position !== null && tokens[position]) onSubmit({ mode, text, position })
+  }
+  const enabled = mode === 'word' ? !!word.trim() : position !== null && !!tokens[position]
+  return <form className="correction-form" onSubmit={send}>
+    <div className="mode-tabs" aria-label="Correction mode" role="group">
+      <button type="button" aria-pressed={mode === 'context'} onClick={() => chooseMode('context')}>Contextual sentence</button>
+      <button type="button" aria-pressed={mode === 'word'} onClick={() => chooseMode('word')}>Isolated word</button>
+    </div>
+    {mode === 'context' ? <>
+      <div className="field-label"><label htmlFor="input-sentence">English sentence</label><span>{text.length} / 4,000</span></div>
+      <textarea id="input-sentence" value={text} maxLength={4000} onChange={e => editText(e.target.value)} rows={3} spellCheck={false} placeholder="Enter an English sentence" />
+      <div className="examples"><span>{exampleLabel}</span>{probes.map((probe, i) => <button type="button" className="text-button" key={probe} onClick={() => editText(probe)}>{i === 0 ? 'Street' : 'Farm'}</button>)}</div>
+      <div className="token-area"><div className="field-label"><strong>Select a token</strong><span>{tokens.length ? `${tokens.length} selectable` : ''}</span></div>
+        {tokenError ? <Problem retry={() => { setTokenError(null); setTokenRevision(r => r + 1) }}>{tokenError}</Problem> :
+          tokens.length ? <div className="token-list" aria-label="Sentence tokens">{tokens.map(token => <button key={token.index} type="button" aria-pressed={position === token.index} onClick={() => { setPosition(token.index); onChange?.() }}>{token.text}</button>)}</div> :
+          tokenLoading || text.trim() ? <p className="token-hint">{tokenLoading ? 'Reading English tokens…' : 'Enter text with selectable English words.'}</p> : <p className="token-hint">Tokens appear here as you enter a sentence.</p>}
+      </div>
+    </> : <>
+      <div className="field-label"><label htmlFor="input-word">Observed spelling</label></div>
+      <input id="input-word" value={word} maxLength={128} onChange={e => { setWord(e.target.value); onChange?.() }} spellCheck={false} placeholder="e.g. teh" />
+      <div className="examples"><span>Try a spelling</span>{['teh', 'sentnce', 'acress'].map(value => <button type="button" className="text-button" key={value} onClick={() => { setWord(value); onChange?.() }}>{value}</button>)}</div>
+    </>}
+    {children}
+    <div className="form-footer"><span><FlaskConical size={14} /> Frozen model inference</span><div>
+      {busy && <button type="button" className="secondary" onClick={onCancel}>Cancel</button>}
+      <button type="submit" className="primary" disabled={!enabled || busy}>{busy ? <Loading label="Analyzing" /> : <>{mode === 'word' && actionLabel === 'Analyze selected token' ? 'Analyze word' : actionLabel}<ArrowRight size={17} /></>}</button>
+    </div></div>
+  </form>
+}
+
+export function Output({ result, onApply }: { result: Correction; onApply?: (word: string) => void }) {
+  if (!result.candidate_count) return <Empty title="No candidates found" detail="The active vocabulary returned no words within two edits for this token." />
+  const rows = new Map(result.candidates.map(row => [row.word, row]))
+  return <div className="output-body">
+    <div className="result-meta"><span><strong>{integer(result.candidate_count)}</strong> candidates</span><span>{decimal(result.duration_ms, 1)} ms{result.lexical_cache_hit && ' · lexical cache'}</span></div>
+    {result.selected_token && <div className="context-line" aria-label={`Context for token ${result.selected_token.index+1}`}><span>{result.left_context}</span><mark>{result.observed}</mark><span>{result.right_context}</span><small className="token-ordinal">Token {result.selected_token.index+1}</small></div>}
+    {Object.entries(result.top3).map(([key, words]) => {
+      const id = key as ModelId
+      return <section className="ranking" key={id}><header><ModelLabel id={id} /><h3>{modelNames[id]}</h3></header>
+        {words.length ? <ol>{words.map((word, index) => <li key={word}><span className="rank">{index+1}</span><strong>{word}</strong><span className="mono muted">{decimal(rows.get(word)?.scores[id]?.log_score)}</span>
+          {onApply && <button className="icon-button" aria-label={`Apply ${word} from ${id}`} title={`Apply ${word}`} onClick={() => onApply(word)}><ArrowRight size={15} /></button>}
+        </li>)}</ol> : <p className="token-hint">No finite scores for this model.</p>}
+      </section>
+    })}
+  </div>
+}
+
+export function Formulae({ candidate }: { candidate?: Candidate }) {
+  return <div className="formulae">
+    <div><ModelLabel id="M0" /><span>log P(w)</span>{candidate && <strong>{decimal(candidate.log_prior)}</strong>}</div>
+    <div><ModelLabel id="M1" /><span>log P(w) + log P(x | w)</span>{candidate && <strong>{decimal(candidate.scores.M1?.log_score)}</strong>}</div>
+    <div><ModelLabel id="M2" /><span>M1 + λ [log P(w | left) + log P(right | w)]</span>{candidate && <strong>{decimal(candidate.scores.M2?.log_score)}</strong>}</div>
+  </div>
+}
+
+export function ScoreNote() {
+  return <p className="score-note"><CircleHelp size={15} /> Higher log scores rank first within a model. Scores have no calibrated confidence interpretation.</p>
+}
+
+export function Disclosure({ title, children }: { title: string; children: ReactNode }) {
+  return <details className="disclosure"><summary>{title}<ChevronDown size={16} /></summary><div>{children}</div></details>
+}
