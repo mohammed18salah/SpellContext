@@ -7,6 +7,11 @@
       "installCommand": "npm ci --include=dev",
       "buildCommand": "npm run build:vercel",
       "devCommand": "npm run dev:vercel",
+      "rewrites": [
+        { "source": "/api/(.*)", "destination": "/api/backend" },
+        { "source": "/docs", "destination": "/api/backend" },
+        { "source": "/openapi.json", "destination": "/api/backend" }
+      ],
       "bindings": [
         { "type": "service", "service": "backend", "format": "url", "env": "SPELLCONTEXT_BACKEND_URL" }
       ]
@@ -25,9 +30,6 @@
     }
   },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": { "service": "frontend", "path": "/api/backend" } },
-    { "source": "/docs", "destination": { "service": "frontend", "path": "/api/backend" } },
-    { "source": "/openapi.json", "destination": { "service": "frontend", "path": "/api/backend" } },
     { "source": "/(.*)", "destination": { "service": "frontend" } }
   ]
 }
