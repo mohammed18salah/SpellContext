@@ -9,7 +9,7 @@ SpellContext corrects a selected English spelling using an explainable statistic
 
 ![Actual SpellContext workspace with the farm correction demonstration](assets/screenshots/01-workspace.png)
 
-The screenshot shows the original local research app. A clean clone starts with a labeled **synthetic demo** and the same algorithm and interface. Archived research metrics remain visible. The historical corpus-trained models require separately authorized inputs. [Reproduce or load models](docs/REPRODUCIBILITY.md)
+The screenshot shows the original local research app. The current interface supports English and Arabic and underlines words outside the active vocabulary. A clean clone starts with a labeled **synthetic demo**. Archived research metrics remain visible. The historical corpus-trained models require separately authorized inputs. [Reproduce or load models](docs/REPRODUCIBILITY.md)
 
 ## Why context matters
 
@@ -37,6 +37,10 @@ npm run build --prefix app/frontend
 ~~~
 
 In a second terminal run npm run dev --prefix app/frontend. Open the [interface](http://127.0.0.1:5173) or [API documentation](http://127.0.0.1:8765/docs). The [application guide](docs/APPLICATION.md) includes shutdown, production, and API request and response examples.
+
+## Deploy from GitHub
+
+Import this repository into Vercel using the repository root and the FastAPI preset. The included configuration builds the React interface and serves it with the demo API from the same URL. [Vercel deployment guide](docs/VERCEL.md)
 
 ## How it works
 
@@ -103,7 +107,7 @@ The historical local app measured median isolated first/repeat HTTP requests at 
 | [scripts](scripts) and [tests](tests) | Setup, reconstruction, and scientific checks |
 | [docs](docs) and [report](report) | Methods, operating instructions, and public report companion |
 
-Install the test dependencies with python -m pip install -r requirements.txt -r app/backend/requirements.txt. Run:
+Install the test dependencies with python -m pip install -r requirements-research.txt -r app/backend/requirements.txt. Run:
 
 ~~~bash
 python -m pytest -q tests

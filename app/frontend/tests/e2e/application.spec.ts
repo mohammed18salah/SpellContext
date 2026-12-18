@@ -40,6 +40,30 @@ test('typing shows and clears inline spelling underlines without changing the se
   await expect(marked).toHaveCount(0)
 })
 
+test('Arabic interface keeps the English editor and correction flow intact', async ({page}) => {
+  await page.setViewportSize({width:360,height:800})
+  await page.goto('/#workspace')
+  const sentence = 'I walked acress the street.'
+  await page.getByLabel('English sentence').fill(sentence)
+  await page.getByLabel('Interface language').selectOption('ar')
+  await expect(page.locator('html')).toHaveAttribute('dir','rtl')
+  await expect(page.locator('html')).toHaveAttribute('lang','ar')
+  const editor = page.getByLabel('الجملة الإنكليزية')
+  await expect(editor).toHaveValue(sentence)
+  await expect(editor).toHaveCSS('direction','ltr')
+  await expect(page.getByRole('link',{name:'مختبر النماذج', exact:true})).toBeVisible()
+  await expect(page.locator('.spelling-overlay .spelling-underline')).toHaveText(['acress'])
+  await page.getByRole('button',{name:'acress',exact:true}).click()
+  await page.getByRole('button',{name:'حلّل الكلمة المختارة'}).click()
+  await page.getByRole('button',{name:/طبّق.*across.*M2/}).click()
+  await expect(page.getByText('I walked across the street.',{exact:true})).toBeVisible()
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBe(360)
+  await page.reload()
+  await expect(page.getByRole('heading',{name:'مساحة عمل التصحيح'})).toBeVisible()
+  await page.getByLabel('لغة الواجهة').selectOption('en')
+  await expect(page.locator('html')).toHaveAttribute('dir','ltr')
+})
+
 test('model lab runs both acress probes and candidate explorer pages the complete pool', async ({page}) => {
   await page.goto('/#model-lab')
   await page.getByRole('button',{name:'Street',exact:true}).click()

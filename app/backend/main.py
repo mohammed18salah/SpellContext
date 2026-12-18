@@ -58,7 +58,11 @@ class RequestSizeLimit:
         await self.app(scope, replay, send)
 
 
-def create_app(settings: Settings | None = None):
+def create_app(
+    settings: Settings | None = None,
+    *,
+    trusted_hosts: tuple[str, ...] = ("127.0.0.1", "localhost"),
+):
     settings = settings or Settings.from_environment()
 
     @asynccontextmanager
@@ -81,7 +85,7 @@ def create_app(settings: Settings | None = None):
     app.add_middleware(RequestSizeLimit)
     app.add_middleware(CORSMiddleware, allow_origins=settings.origins, allow_methods=["GET", "POST"],
                        allow_headers=["Content-Type"])
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(trusted_hosts))
     app.include_router(router)
 
     @app.get("/api/health", response_model=Health, tags=["Status"])
@@ -119,7 +123,9 @@ def create_app(settings: Settings | None = None):
         return failure(error.status_code, "http_error", str(error.detail))
 
     build = settings.root / "app/frontend/dist"
-    swagger = settings.root / "app/frontend/node_modules/swagger-ui-dist"
+    swagger = build / "api-docs-assets"
+    if not (swagger / "swagger-ui-bundle.js").is_file():
+        swagger = settings.root / "app/frontend/node_modules/swagger-ui-dist"
     if (swagger / "swagger-ui-bundle.js").is_file():
         app.mount("/api-docs-assets", StaticFiles(directory=swagger), name="offline-api-docs")
 

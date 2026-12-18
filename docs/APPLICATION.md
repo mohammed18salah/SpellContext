@@ -26,6 +26,8 @@ In a second terminal from the root, run:
 
 Open the [frontend](http://127.0.0.1:5173) and [API documentation](http://127.0.0.1:8765/docs). With a production build present, the backend also serves the [built frontend](http://127.0.0.1:8765/). The backend binds to loopback.
 
+The header language selector switches between English and Arabic and remembers the choice in the browser. Sentence input, examples, and spelling correction use English in either interface language. [Deploy the public demo on Vercel](VERCEL.md)
+
 ## Workspace, Model Lab and Research
 
 | Destination | View | Use |

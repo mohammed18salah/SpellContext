@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "fastapi",
+  "buildCommand": "npm ci --prefix app/frontend --include=dev && npm run build --prefix app/frontend && node app/frontend/scripts/stage-api-docs.mjs",
+  "functions": {
+    "main.py": {
+      "maxDuration": 30,
+      "includeFiles": "{app/frontend/dist/**,assets/figures/**,results/public_evidence.json,src/spellcontext/**}",
+      "excludeFiles": "{app/frontend/node_modules/**,app/frontend/src/**,app/frontend/tests/**,app/backend/tests/**,tests/**}"
+    }
+  }
+}

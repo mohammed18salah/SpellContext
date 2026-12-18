@@ -40,6 +40,12 @@ body {
   line-height: 1.55;
 }
 
+[lang="ar"] body { font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+[dir="rtl"] .direction-icon { transform: scaleX(-1); }
+[dir="rtl"] .sentence-editor, [dir="rtl"] .edit-inputs input { text-align: left; }
+[dir="rtl"] td, [dir="rtl"] .mono { unicode-bidi: isolate; direction: ltr; }
+[dir="rtl"] table:not(.matrix, .heat-table) td { text-align: right; }
+
 ::selection { color: var(--ink); background: #cde6d9; }
 button, input, textarea, select { font: inherit; }
 button { cursor: pointer; }
@@ -128,6 +134,7 @@ h3 { font-size: 14px; font-weight: 800; }
 .subnav { gap: 26px; }
 .subnav a { min-height: 47px; padding-inline: 0; }
 .top-actions { justify-self: end; display: flex; align-items: center; gap: 19px; }
+.language-select { min-height: 34px; font-size: 12px; font-weight: 750; }
 .connection-stack { display: grid; gap: 1px; }
 .model-mode { font-size: 10px; color: var(--muted); }
 .top-actions a, .connection {
@@ -254,7 +261,7 @@ input { padding: 8px 10px; min-width: 0; }
 select { padding: 7px 8px; max-width: 100%; min-width: 0; }
 .correction-form > input { display: block; width: 100%; font-size: 16px; }
 .examples { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: 12px; color: var(--muted); }
-.text-button { background: transparent; border: 0; padding: 1px 0; color: var(--accent); font-size: inherit; font-weight: 790; text-align: left; }
+.text-button { background: transparent; border: 0; padding: 1px 0; color: var(--accent); font-size: inherit; font-weight: 790; text-align: start; }
 .text-button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .token-area { margin-top: 16px; }
 .token-list { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -435,7 +442,7 @@ mark { color: var(--accent-strong); background: #d8e9de; border-radius: 3px; pad
 .filter-field, .heat-controls label, .figure-controls label { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; min-width: 0; max-width: 100%; font-size: 12px; font-weight: 750; }
 .table-scroll, .matrix-wrap { overflow-x: auto; max-width: 100%; }
 .table-scroll:focus-visible, .matrix-wrap:focus-visible, .case-list:focus-visible { outline-offset: -2px; }
-table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
+table { width: 100%; border-collapse: collapse; text-align: start; white-space: nowrap; }
 th, td { padding: 8px 13px; border-bottom: 1px solid var(--line); }
 thead th { background: var(--surface); color: var(--muted); font-weight: 800; font-size: 12px; }
 thead th button { display: flex; align-items: center; gap: 5px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; }
@@ -488,7 +495,7 @@ tbody tr:hover { background: var(--surface); }
 .execution { padding: 5px var(--panel-pad) 0; }
 .execution div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .execution small { display: block; color: var(--muted); font-size: 12px; }
-.execution dd { color: var(--accent); text-align: right; font: 12px/1.6 var(--font-mono); }
+.execution dd { color: var(--accent); text-align: end; font: 12px/1.6 var(--font-mono); }
 .archived-figure img { width: 100%; max-height: 480px; object-fit: contain; background: var(--paper); border: 1px solid var(--line); }
 .archived-figure figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); margin-top: 8px; overflow-wrap: anywhere; }
 .archived-figure a { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); }
@@ -500,7 +507,7 @@ tbody tr:hover { background: var(--surface); }
   gap: 8px;
   width: 100%;
   padding: 9px 13px;
-  text-align: left;
+  text-align: start;
   color: var(--muted);
   border: 0;
   border-top: 1px solid var(--line);
@@ -538,6 +545,16 @@ tbody tr:hover { background: var(--surface); }
   .work-grid, .cohort-grid, .error-grid { gap: 16px; }
   .field-label > span { font-size: 10px; }
 }
+@media (min-width: 671px) and (max-width: 980px) {
+  .topbar { grid-template-columns: minmax(0,1fr) auto; gap: 0 16px; }
+  .top-actions { grid-area: 1 / 2; }
+  .brand, .top-actions { min-height: 53px; }
+  .primary-nav {
+    grid-area: 2 / 1 / 3 / -1;
+    justify-content: center;
+    border-top: 1px solid var(--line);
+  }
+}
 @media (max-width: 760px) {
   .work-grid, .cohort-grid, .error-grid { grid-template-columns: minmax(0,1fr); }
   .case-list { max-height: 245px; overflow-y: auto; }
@@ -551,10 +568,11 @@ tbody tr:hover { background: var(--surface); }
   .topbar { min-height: 56px; grid-template-columns: minmax(0,1fr) auto; gap: 10px; }
   .brand { font-size: 16px; gap: 6px; }
   .brand-icon { width: 26px; height: 26px; }
-  .top-actions { gap: 10px; }
+  .top-actions { gap: 6px; }
   .top-actions a { min-height: 44px; min-width: 44px; justify-content: center; }
   .top-actions a span { display: none; }
-  .connection { font-size: 11px; }
+  .connection { font-size: 11px; white-space: normal; }
+  .top-actions .language-select { min-height: 44px; font-size: 12px; padding-inline: 5px; }
   .primary-nav {
     position: fixed;
     inset: auto 0 0;

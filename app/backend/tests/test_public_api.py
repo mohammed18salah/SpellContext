@@ -1,3 +1,5 @@
+from importlib.util import module_from_spec, spec_from_file_location
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -17,6 +19,29 @@ def test_public_demo_is_identified_and_offline(client):
     assert models["mode"] == "demo"
     assert 0 < models["vocabulary_size"] < 100
     assert client.get("/docs").status_code == 200
+
+
+def test_hosted_entrypoint_accepts_only_configured_hosts(monkeypatch):
+    monkeypatch.setenv("VERCEL_URL", "spellcontext-preview.vercel.app")
+    monkeypatch.setenv("VERCEL_BRANCH_URL", "spellcontext-main.vercel.app")
+    monkeypatch.setenv("VERCEL_PROJECT_PRODUCTION_URL", "spellcontext.vercel.app")
+    monkeypatch.setenv("SPELLCONTEXT_DEPLOY_HOSTS", "SpellContext.example, *.example")
+    spec = spec_from_file_location("spellcontext_vercel", ROOT / "main.py")
+    assert spec is not None and spec.loader is not None
+    hosted = module_from_spec(spec)
+    spec.loader.exec_module(hosted)
+
+    with TestClient(hosted.app) as api:
+        for host in (
+            "spellcontext-preview.vercel.app",
+            "spellcontext-main.vercel.app",
+            "spellcontext.vercel.app",
+            "spellcontext.example",
+        ):
+            health = api.get(f"https://{host}/api/health")
+            assert health.status_code == 200
+            assert health.json()["model_mode"] == "demo"
+        assert api.get("https://unconfigured.example/api/health").status_code == 400
 
 
 @pytest.mark.parametrize(("sentence", "position", "expected"), [
