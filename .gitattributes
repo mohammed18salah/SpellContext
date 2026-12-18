@@ -1,0 +1,10 @@
+* text=auto
+/src/** -text
+/kaggle/configs/** -text
+/kaggle/notebooks/** -text
+/kaggle/ready/** -text
+/docs/FINAL_EVALUATION_PROTOCOL.md -text
+*.png binary
+*.svg text eol=lf
+/results/public_evidence.json -text
+/scripts/*.py -text
