@@ -1,0 +1,7 @@
+{
+  "dataset_protocol": "spellcontext-phase2-v1",
+  "development_splits": ["train", "validation"],
+  "evaluation_split": "test",
+  "seed": 42,
+  "accelerator": "CPU"
+}

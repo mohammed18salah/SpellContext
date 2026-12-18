@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "seed": 42,
+  "fit_split": "train",
+  "selection_split": "validation",
+  "alpha": [0.01, 0.1, 1.0],
+  "context_weight": [0.0, 0.25, 0.5, 1.0, 2.0],
+  "selection_priority": ["top1", "top3", "smaller_context_weight", "smaller_alpha"],
+  "preflight_examples": 12,
+  "runtime_budget_seconds": 21600,
+  "expected_train_sentences": 40608,
+  "expected_train_tokens": 765773
+}

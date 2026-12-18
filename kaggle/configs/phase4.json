@@ -1,0 +1,13 @@
+{
+  "dataset_id": "spellcontext-phase2-v1-dee2585b8252",
+  "unigram_alpha": 0,
+  "unknown_policy": "zero",
+  "max_edit_distance": 2,
+  "error_model": {
+    "alpha": 1,
+    "alphabet": "abcdefghijklmnopqrstuvwxyz",
+    "identity_probability": 0
+  },
+  "seed": 42,
+  "artifact_output_directory": "/kaggle/working/spellcontext-m0-m1"
+}

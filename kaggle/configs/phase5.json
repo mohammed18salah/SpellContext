@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "seed": 42,
+  "preflight_queries": 48,
+  "validation_budget_seconds": 7200,
+  "progress_interval_queries": 50,
+  "snapshot_interval_queries": 250
+}
