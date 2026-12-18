@@ -1,0 +1,608 @@
+{
+  "errors": [
+    {
+      "candidates": [],
+      "category": "Noisy-channel correction",
+      "cohort": "isolated",
+      "covered": true,
+      "distance": 1,
+      "hypothesis": null,
+      "id": "isolated-birkbeck-000124",
+      "measured": "Gold 'december', edit distance 1, covered True, Top-1 M0='member' and M1='december'.",
+      "observed": "decmber",
+      "oov": false,
+      "pair_id": "birkbeck-000124",
+      "rankings": {
+        "M0": [
+          "member",
+          "december"
+        ],
+        "M1": [
+          "december",
+          "member"
+        ]
+      },
+      "score_components": [],
+      "target": "december"
+    },
+    {
+      "candidates": [],
+      "category": "Contextual correction",
+      "cohort": "contextual",
+      "covered": true,
+      "distance": 2,
+      "hypothesis": "The observed neighboring transitions may favor a locally plausible alternative; inspect the logged score terms.",
+      "id": "contextual-birkbeck-000302",
+      "measured": "Gold 'able', edit distance 2, covered True, Top-1 M1='ball' and M2='able'.",
+      "observed": "aball",
+      "oov": false,
+      "pair_id": "birkbeck-000302",
+      "rankings": {
+        "M1": [
+          "ball",
+          "balls",
+          "bell"
+        ],
+        "M2": [
+          "able",
+          "all",
+          "bell"
+        ]
+      },
+      "score_components": [],
+      "target": "able"
+    },
+    {
+      "candidates": [],
+      "category": "Contextual regression",
+      "cohort": "contextual",
+      "covered": true,
+      "distance": 1,
+      "hypothesis": "The observed neighboring transitions may favor a locally plausible alternative; inspect the logged score terms.",
+      "id": "contextual-birkbeck-000152",
+      "measured": "Gold 'friday', edit distance 1, covered True, Top-1 M1='friday' and M2='firmly'.",
+      "observed": "firday",
+      "oov": false,
+      "pair_id": "birkbeck-000152",
+      "rankings": {
+        "M1": [
+          "friday",
+          "firmly",
+          "fray"
+        ],
+        "M2": [
+          "firmly",
+          "friday",
+          "fray"
+        ]
+      },
+      "score_components": [],
+      "target": "friday"
+    },
+    {
+      "candidates": [],
+      "category": "Beyond two edits",
+      "cohort": "contextual",
+      "covered": false,
+      "distance": 4,
+      "hypothesis": null,
+      "id": "contextual-birkbeck-000148",
+      "measured": "Gold 'french', edit distance 4, covered False, Top-1 M1='fire' and M2='fire'.",
+      "observed": "feirne",
+      "oov": false,
+      "pair_id": "birkbeck-000148",
+      "rankings": {
+        "M1": [
+          "fire",
+          "fine",
+          "feigned"
+        ],
+        "M2": [
+          "fire",
+          "fine",
+          "fierce"
+        ]
+      },
+      "score_components": [],
+      "target": "french"
+    },
+    {
+      "candidates": [],
+      "category": "Outside vocabulary",
+      "cohort": "isolated",
+      "covered": false,
+      "distance": 1,
+      "hypothesis": null,
+      "id": "isolated-birkbeck-000446",
+      "measured": "Gold 'accede', edit distance 1, covered False, Top-1 M0='accepted' and M1='accepted'.",
+      "observed": "acceed",
+      "oov": true,
+      "pair_id": "birkbeck-000446",
+      "rankings": {
+        "M0": [
+          "accepted",
+          "agreed",
+          "accept"
+        ],
+        "M1": [
+          "accepted",
+          "acceded",
+          "accused"
+        ]
+      },
+      "score_components": [],
+      "target": "accede"
+    },
+    {
+      "candidates": [],
+      "category": "Ranking failure",
+      "cohort": "isolated",
+      "covered": true,
+      "distance": 1,
+      "hypothesis": null,
+      "id": "isolated-birkbeck-000133",
+      "measured": "Gold 'easter', edit distance 1, covered True, Top-1 M0='after' and M1='sister'.",
+      "observed": "ester",
+      "oov": false,
+      "pair_id": "birkbeck-000133",
+      "rankings": {
+        "M0": [
+          "after",
+          "later",
+          "either"
+        ],
+        "M1": [
+          "sister",
+          "western",
+          "master"
+        ]
+      },
+      "score_components": [],
+      "target": "easter"
+    },
+    {
+      "candidates": [],
+      "category": "Ambiguous spelling",
+      "cohort": "contextual",
+      "covered": true,
+      "distance": 2,
+      "hypothesis": "The observed neighboring transitions may favor a locally plausible alternative; inspect the logged score terms.",
+      "id": "contextual-birkbeck-001839",
+      "measured": "Gold 'air', edit distance 2, covered True, Top-1 M1='were' and M2='air'.",
+      "observed": "are",
+      "oov": false,
+      "pair_id": "birkbeck-001839",
+      "rankings": {
+        "M1": [
+          "were",
+          "area",
+          "more"
+        ],
+        "M2": [
+          "air",
+          "red",
+          "and"
+        ]
+      },
+      "score_components": [],
+      "target": "air"
+    },
+    {
+      "candidates": [],
+      "category": "Ambiguous spelling",
+      "cohort": "contextual",
+      "covered": true,
+      "distance": 2,
+      "hypothesis": "The observed neighboring transitions may favor a locally plausible alternative; inspect the logged score terms.",
+      "id": "contextual-birkbeck-002435",
+      "measured": "Gold 'and', edit distance 2, covered True, Top-1 M1='were' and M2='and'.",
+      "observed": "are",
+      "oov": false,
+      "pair_id": "birkbeck-002435",
+      "rankings": {
+        "M1": [
+          "were",
+          "area",
+          "more"
+        ],
+        "M2": [
+          "and",
+          "or",
+          "arms"
+        ]
+      },
+      "score_components": [],
+      "target": "and"
+    }
+  ],
+  "experiments": {
+    "contextual_available": 5219,
+    "contextual_matched": 1617,
+    "grid": [
+      {
+        "alpha": 0.01,
+        "pairs": 1544,
+        "top1": 49.67616580310881,
+        "top3": 63.92487046632125,
+        "weight": 0.0
+      },
+      {
+        "alpha": 0.01,
+        "pairs": 1544,
+        "top1": 55.82901554404145,
+        "top3": 67.68134715025906,
+        "weight": 0.25
+      },
+      {
+        "alpha": 0.01,
+        "pairs": 1544,
+        "top1": 57.05958549222798,
+        "top3": 69.30051813471503,
+        "weight": 0.5
+      },
+      {
+        "alpha": 0.01,
+        "pairs": 1544,
+        "top1": 57.12435233160622,
+        "top3": 68.32901554404145,
+        "weight": 1.0
+      },
+      {
+        "alpha": 0.01,
+        "pairs": 1544,
+        "top1": 53.56217616580311,
+        "top3": 66.06217616580311,
+        "weight": 2.0
+      },
+      {
+        "alpha": 0.1,
+        "pairs": 1544,
+        "top1": 49.67616580310881,
+        "top3": 63.92487046632125,
+        "weight": 0.0
+      },
+      {
+        "alpha": 0.1,
+        "pairs": 1544,
+        "top1": 53.82124352331606,
+        "top3": 66.77461139896373,
+        "weight": 0.25
+      },
+      {
+        "alpha": 0.1,
+        "pairs": 1544,
+        "top1": 56.67098445595855,
+        "top3": 67.61658031088082,
+        "weight": 0.5
+      },
+      {
+        "alpha": 0.1,
+        "pairs": 1544,
+        "top1": 56.28238341968912,
+        "top3": 68.5880829015544,
+        "weight": 1.0
+      },
+      {
+        "alpha": 0.1,
+        "pairs": 1544,
+        "top1": 53.82124352331606,
+        "top3": 66.70984455958549,
+        "weight": 2.0
+      },
+      {
+        "alpha": 1.0,
+        "pairs": 1544,
+        "top1": 49.67616580310881,
+        "top3": 63.92487046632125,
+        "weight": 0.0
+      },
+      {
+        "alpha": 1.0,
+        "pairs": 1544,
+        "top1": 51.74870466321243,
+        "top3": 65.34974093264249,
+        "weight": 0.25
+      },
+      {
+        "alpha": 1.0,
+        "pairs": 1544,
+        "top1": 53.432642487046635,
+        "top3": 66.25647668393782,
+        "weight": 0.5
+      },
+      {
+        "alpha": 1.0,
+        "pairs": 1544,
+        "top1": 54.72797927461139,
+        "top3": 67.16321243523316,
+        "weight": 1.0
+      },
+      {
+        "alpha": 1.0,
+        "pairs": 1544,
+        "top1": 53.17357512953368,
+        "top3": 66.96891191709845,
+        "weight": 2.0
+      }
+    ],
+    "measurements": [
+      {
+        "cohort": "Phase 7 validation",
+        "stage": "Bigram fitting",
+        "unit": "s",
+        "value": 2.140688983000018
+      },
+      {
+        "cohort": "Phase 8 final test",
+        "stage": "Session before archive",
+        "unit": "s",
+        "value": 263.00082248399997
+      },
+      {
+        "cohort": "Phase 8 isolated test",
+        "stage": "M1 cold median",
+        "unit": "ms",
+        "value": 4.997100999958093
+      }
+    ],
+    "selected_alpha": 0.01,
+    "selected_weight": 1.0
+  },
+  "figures": [
+    {
+      "asset_sha256": {
+        "01_isolated_accuracy.png": "6c7f16a670a5c1685e06cbbf61e0745745e72097aa81df6b00f4c87397fd5634",
+        "01_isolated_accuracy.svg": "c5d465e54a328c07a0a255dc6dd165f4840026759cd4693efd2061a841f6666d"
+      },
+      "group": "phase8_test",
+      "id": "01_isolated_accuracy",
+      "png": "/api/research/figures/01_isolated_accuracy.png",
+      "source": "Archived aggregate final-test figure",
+      "svg": "/api/research/figures/01_isolated_accuracy.svg",
+      "title": "Isolated accuracy"
+    },
+    {
+      "asset_sha256": {
+        "02_contextual_accuracy.png": "7ccc89b9b73bba92a0e7e5ef0f3da0970ccbbcf7b8541b205d539fb5ae8f3337",
+        "02_contextual_accuracy.svg": "54cf2f4d1b4e9862410aa38bd5b4a598c44b20280096ffcaddad970e7fbc4f82"
+      },
+      "group": "phase8_test",
+      "id": "02_contextual_accuracy",
+      "png": "/api/research/figures/02_contextual_accuracy.png",
+      "source": "Archived aggregate final-test figure",
+      "svg": "/api/research/figures/02_contextual_accuracy.svg",
+      "title": "Contextual accuracy"
+    },
+    {
+      "asset_sha256": {
+        "03_candidate_coverage.png": "a791d5283229f5b5e548309a9849ffeb671275ccd3dfde081d3fc063bf309927",
+        "03_candidate_coverage.svg": "4e7e3a0f0581831215642fde9d36be63f33eeef19639f41890bde8c2f030f701"
+      },
+      "group": "phase8_test",
+      "id": "03_candidate_coverage",
+      "png": "/api/research/figures/03_candidate_coverage.png",
+      "source": "Archived aggregate final-test figure",
+      "svg": "/api/research/figures/03_candidate_coverage.svg",
+      "title": "Candidate coverage"
+    },
+    {
+      "asset_sha256": {
+        "04_edit_distance.png": "77c338a646ea805bf234e62fc76bb492e75b6b8093ffd0babafbf9064c7aa71c",
+        "04_edit_distance.svg": "6a712b5fce4ccd07d641d517f960995c8c2d6de7e8789815a124f7f1b9499d41"
+      },
+      "group": "phase8_test",
+      "id": "04_edit_distance",
+      "png": "/api/research/figures/04_edit_distance.png",
+      "source": "Archived aggregate final-test figure",
+      "svg": "/api/research/figures/04_edit_distance.svg",
+      "title": "Edit distance"
+    },
+    {
+      "asset_sha256": {
+        "09_failure_categories.png": "bb6c346118ec79952db3721e36461d6516281b44665055d0fe76f592dc028861",
+        "09_failure_categories.svg": "c04dbcb17e0a83b8962ea4fc8e40579cc51e1387112491e1a21b87317132b3ea"
+      },
+      "group": "phase8_test",
+      "id": "09_failure_categories",
+      "png": "/api/research/figures/09_failure_categories.png",
+      "source": "Archived aggregate final-test figure",
+      "svg": "/api/research/figures/09_failure_categories.svg",
+      "title": "Failure categories"
+    }
+  ],
+  "metrics": {
+    "dataset_id": "spellcontext-phase2-v1-dee2585b8252",
+    "eligible_pairs": 34790,
+    "final_test": [
+      {
+        "beyond_two": 2067,
+        "coverage": 54.5123586894041,
+        "covered": 2845,
+        "dataset": "Observed Birkbeck spellings",
+        "exact_mcnemar_p": "1.572424955e-174",
+        "fixes": 878,
+        "id": "isolated",
+        "label": "Isolated final test",
+        "models": [
+          {
+            "id": "M0",
+            "top1": 22.782142172830046,
+            "top1_count": 1189,
+            "top3": 33.16727342402759,
+            "top3_count": 1731
+          },
+          {
+            "id": "M1",
+            "top1": 38.168231461965895,
+            "top1_count": 1992,
+            "top3": 46.4648400076643,
+            "top3_count": 2425
+          }
+        ],
+        "out_of_vocabulary": 460,
+        "pairs": 5219,
+        "regressions": 75,
+        "source": "Phase 8 · final held-out evaluation",
+        "split": "test",
+        "top1_gain": 15.38608928913585,
+        "top3_gain": 13.297566583636712
+      },
+      {
+        "beyond_two": 305,
+        "coverage": 80.76685219542362,
+        "covered": 1306,
+        "dataset": "Injected Birkbeck spellings at known positions",
+        "exact_mcnemar_p": "6.867733630e-10",
+        "fixes": 185,
+        "id": "contextual",
+        "label": "Contextual final test",
+        "models": [
+          {
+            "id": "M1",
+            "top1": 52.25726654298083,
+            "top1_count": 845,
+            "top3": 66.91403834260977,
+            "top3_count": 1082
+          },
+          {
+            "id": "M2",
+            "top1": 58.50340136054422,
+            "top1_count": 946,
+            "top3": 71.42857142857143,
+            "top3_count": 1155
+          }
+        ],
+        "out_of_vocabulary": 6,
+        "pairs": 1617,
+        "regressions": 84,
+        "source": "Phase 8 · final held-out evaluation",
+        "split": "test",
+        "top1_gain": 6.246134817563389,
+        "top3_gain": 4.5145330859616575
+      },
+      {
+        "beyond_two": 1935,
+        "coverage": 52.63492063492063,
+        "covered": 2487,
+        "dataset": "Observed forms absent from development",
+        "exact_mcnemar_p": "1.018121112e-155",
+        "fixes": 780,
+        "id": "isolated_development_unseen_observed",
+        "label": "Isolated sensitivity analysis",
+        "models": [
+          {
+            "id": "M0",
+            "top1": 24.50793650793651,
+            "top1_count": 1158,
+            "top3": 35.04761904761905,
+            "top3_count": 1656
+          },
+          {
+            "id": "M1",
+            "top1": 39.61904761904762,
+            "top1_count": 1872,
+            "top3": 47.04761904761905,
+            "top3_count": 2223
+          }
+        ],
+        "out_of_vocabulary": 449,
+        "pairs": 4725,
+        "regressions": 66,
+        "source": "Phase 8 · final held-out evaluation",
+        "split": "test",
+        "top1_gain": 15.11111111111111,
+        "top3_gain": 12.0
+      }
+    ],
+    "raw_pairs": 36133,
+    "splits": [
+      {
+        "name": "train",
+        "pairs": 24305,
+        "sentences": 40608,
+        "tokens": 765773
+      },
+      {
+        "name": "validation",
+        "pairs": 5266,
+        "sentences": 8702,
+        "tokens": 164148
+      },
+      {
+        "name": "test",
+        "pairs": 5219,
+        "sentences": 8702,
+        "tokens": 162114
+      }
+    ],
+    "validation": [
+      {
+        "beyond_two": 2169,
+        "coverage": 53.532092669958224,
+        "covered": 2819,
+        "dataset": "Observed Birkbeck spellings",
+        "exact_mcnemar_p": null,
+        "fixes": 781,
+        "id": "isolated_validation",
+        "label": "Isolated validation",
+        "models": [
+          {
+            "id": "M0",
+            "top1": 25.066464109380934,
+            "top1_count": 1320,
+            "top3": 35.0740600075959,
+            "top3_count": 1847
+          },
+          {
+            "id": "M1",
+            "top1": 38.5681731864793,
+            "top1_count": 2031,
+            "top3": 46.33497911127991,
+            "top3_count": 2440
+          }
+        ],
+        "out_of_vocabulary": 433,
+        "pairs": 5266,
+        "regressions": 70,
+        "source": "Phase 5 · isolated validation metrics",
+        "split": "validation",
+        "top1_gain": 13.501709077098367,
+        "top3_gain": 11.26091910368401
+      },
+      {
+        "beyond_two": null,
+        "coverage": 77.72020725388602,
+        "covered": 1200,
+        "dataset": "Injected Birkbeck spellings at known positions",
+        "exact_mcnemar_p": null,
+        "fixes": 187,
+        "id": "contextual_validation",
+        "label": "Contextual validation",
+        "models": [
+          {
+            "id": "M1",
+            "top1": 49.67616580310881,
+            "top1_count": 767,
+            "top3": 63.924870466321245,
+            "top3_count": 987
+          },
+          {
+            "id": "M2",
+            "top1": 57.12435233160622,
+            "top1_count": 882,
+            "top3": 68.32901554404145,
+            "top3_count": 1055
+          }
+        ],
+        "out_of_vocabulary": null,
+        "pairs": 1544,
+        "regressions": 72,
+        "source": "Phase 7 · contextual validation metrics",
+        "split": "validation",
+        "top1_gain": 7.448186528497409,
+        "top3_gain": 4.404145077720207
+      }
+    ],
+    "vocabulary_size": 26310
+  }
+}
