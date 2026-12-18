@@ -1,0 +1,60 @@
+{
+  "alpha": 0.01,
+  "archive": "SpellContext_Final_Evaluation.zip",
+  "archive_sha256": "85cfc5ecfaebda22dd5af2ca0ecd4df8a7b3e019b1f7c885e10ec8cc62bb9a55",
+  "bigram_sha256": "104794cc8610b4e9b9d36e35920f9090fd5bfb14addc0b7f7af14de7c43cb63a",
+  "bytes": 3382506,
+  "development_observed_count": 28060,
+  "error_model_sha256": "3760eca365325d6e3ece21bbd6c5dffbb5155a3243003d17b79836777ecae7d2",
+  "error_parameters": {
+    "alpha": 1.0,
+    "alphabet": "abcdefghijklmnopqrstuvwxyz",
+    "identity_probability": 0.0,
+    "max_distance": 2
+  },
+  "files": 32,
+  "include_original": false,
+  "lambda": 1.0,
+  "m1_sha256": "1b0eb250cbe7bb547ef21ad7d44dfd5c171d660ccd809fe04ca8063f5e33da9e",
+  "manifest_sha256": "732af6d4e7fe5486d937044020818c38f86b73e012204c7eb19078fe5b38efaf",
+  "max_distance": 2,
+  "origins": {
+    "corpus_source_sha256": {
+      "big.txt": "fa066c7d40f0f201ac4144e652aa62430e58a6b3805ec70650f678da5804e87b",
+      "birkbeck.dat": "ed7d8c91961a1201632351943571e77af2011cdf45d24304c4d7cad6cf77ea15"
+    },
+    "dataset_id": "spellcontext-phase2-v1-dee2585b8252",
+    "historical_test_archive_sha256": "d5fb66b294f49c47a59ed641bc39c434338e3f13db119aef8cf808ed27b5b28b",
+    "phase5_run_key": "ea06d679d4f25fbd14d0e6da734fadc5345494a7fdef8db63a1595dc16eb16e0",
+    "phase7_archived_selection_sha256": "6757b76b36db663f6caffb2cb6fc9cc11101c02bd2b3933c7042800c453141c1",
+    "phase7_run_key": "67bb3d45b657ae5b09d10a7d8043bdf8dd0bada2043e12f1bd21dd7b7221a1b9",
+    "phase7_validation_receipt_sha256": "05ec0f021bababe2713939aca78d3d9c7ca6f62a1870cc2d6734c5d42ae5402e",
+    "test_split_sha256": {
+      "test/big.txt": "0ccc802a9d278c3f1486f1d5b5832ae1a133da967105fc0b07bc7bb898d5785c",
+      "test/big_sentences.csv": "9c52b8fc433e0606963e8cad4df072951f117457a806a981b5a7bffb89e5e0b9",
+      "test/birkbeck.csv": "0c3f8dc9aad76ce68ebf9aa147b365da95ea32490caed9ea80296a8f10f57ce4"
+    }
+  },
+  "protocol_sha256": "1302d46f47d47169cad15e56a43ebc4e0f5cc7df1a42dc5ff06e53b6c6015d58",
+  "ranking": [
+    "descending_log_score",
+    "ascending_edit_distance",
+    "lexical_word"
+  ],
+  "runtime_budget_seconds": 21600,
+  "schema_version": 1,
+  "seed": 42,
+  "selection_sha256": "742ea8576d4d4d128ba7bfa5ce257e9242b4f6159ac3bd942702e1b391de281e",
+  "source_sha256": "70ec7c62ac4e514ad1bc42a7756b154c72918c959c38f67f526bc3d32c6211cf",
+  "split": "test",
+  "test_counts": {
+    "pairs": 5219,
+    "sentences": 8702,
+    "tokens": 162114
+  },
+  "unigram_alpha": 0.0,
+  "unigram_sha256": "c7e2a98b53fb673c2ab5685303249b569170141c403d886cb1f88c98abd330b5",
+  "unknown_policy": "zero",
+  "vocabulary_sha256": "1be584a276b2eb6190acbb908f9a3ec96c77a7e290fd280dd4e811b2375a19b8",
+  "vocabulary_size": 26310
+}

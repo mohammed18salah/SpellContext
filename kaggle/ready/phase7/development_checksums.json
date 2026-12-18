@@ -1,0 +1,9 @@
+{
+  "archive": "SpellContext_Development.zip",
+  "baseline_model_sha256": "1b0eb250cbe7bb547ef21ad7d44dfd5c171d660ccd809fe04ca8063f5e33da9e",
+  "bytes": 4839778,
+  "files": 35,
+  "manifest_sha256": "b738c23aae31f7dd96c90fbb31f20c267c6c98fb99200616329373bd466fe6b1",
+  "phase6_manifest_sha256": "0ed1f0b83ce711da37d760b0553722f6c9f6f6f48fc55dda21ada66be2548587",
+  "sha256": "091b84c151785194250ab592c2d1694b49161cbe749848eb1623c8b10fdcbe44"
+}
