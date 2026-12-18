@@ -1,0 +1,1 @@
+"""SpellContext project package."""
