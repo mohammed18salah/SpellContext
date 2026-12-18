@@ -1,7 +1,8 @@
 import { copyFile, mkdir } from 'node:fs/promises'
 
 const source = new URL('../node_modules/swagger-ui-dist/', import.meta.url)
-const target = new URL('../dist/api-docs-assets/', import.meta.url)
+const output = process.argv.includes('--dev') ? '.vercel-static' : 'dist'
+const target = new URL(`../${output}/api-docs-assets/`, import.meta.url)
 const assets = [
   'swagger-ui-bundle.js',
   'swagger-ui.css',

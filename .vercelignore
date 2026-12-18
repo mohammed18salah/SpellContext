@@ -12,6 +12,7 @@
 **/playwright-report
 tests
 app/frontend/tests
+app/frontend/.vercel-static
 data/raw
 data/processed
 data/splits

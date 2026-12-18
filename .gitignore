@@ -8,6 +8,7 @@ __pycache__/
 .app-venv/
 .app-runtime/
 .vercel/
+app/frontend/.vercel-static/
 node_modules/
 dist/
 build/

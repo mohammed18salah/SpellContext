@@ -61,7 +61,8 @@ class RequestSizeLimit:
 def create_app(
     settings: Settings | None = None,
     *,
-    trusted_hosts: tuple[str, ...] = ("127.0.0.1", "localhost"),
+    trusted_hosts: tuple[str, ...] | None = ("127.0.0.1", "localhost"),
+    serve_frontend: bool = True,
 ):
     settings = settings or Settings.from_environment()
 
@@ -85,7 +86,8 @@ def create_app(
     app.add_middleware(RequestSizeLimit)
     app.add_middleware(CORSMiddleware, allow_origins=settings.origins, allow_methods=["GET", "POST"],
                        allow_headers=["Content-Type"])
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(trusted_hosts))
+    if trusted_hosts is not None:
+        app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(trusted_hosts))
     app.include_router(router)
 
     @app.get("/api/health", response_model=Health, tags=["Status"])
@@ -126,18 +128,19 @@ def create_app(
     swagger = build / "api-docs-assets"
     if not (swagger / "swagger-ui-bundle.js").is_file():
         swagger = settings.root / "app/frontend/node_modules/swagger-ui-dist"
-    if (swagger / "swagger-ui-bundle.js").is_file():
+    swagger_available = not serve_frontend or (swagger / "swagger-ui-bundle.js").is_file()
+    if serve_frontend and swagger_available:
         app.mount("/api-docs-assets", StaticFiles(directory=swagger), name="offline-api-docs")
 
     @app.get("/docs", include_in_schema=False)
     def docs():
-        if (swagger / "swagger-ui-bundle.js").is_file():
+        if swagger_available:
             return get_swagger_ui_html(openapi_url="/openapi.json", title="SpellContext API documentation",
                 swagger_js_url="/api-docs-assets/swagger-ui-bundle.js", swagger_css_url="/api-docs-assets/swagger-ui.css",
                 swagger_favicon_url="/api-docs-assets/favicon-32x32.png", swagger_ui_parameters={"validatorUrl": None})
         return HTMLResponse('<h1>SpellContext Local API</h1><p><a href="/openapi.json">OpenAPI schema</a></p>')
 
-    if (build / "index.html").is_file():
+    if serve_frontend and (build / "index.html").is_file():
         app.mount("/assets", StaticFiles(directory=build / "assets"), name="frontend-assets")
 
         @app.get("/", include_in_schema=False)

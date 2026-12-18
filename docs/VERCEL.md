@@ -1,10 +1,23 @@
-# Deploy the public demo on Vercel
+# Deploy the public demo on Vercel Services
 
-1. In Vercel, select **Add New → Project** and import the `mohammed18salah/SpellContext` GitHub repository.
-2. Use `main` as the production branch and leave the **Root Directory** at the repository root. Use the **FastAPI** preset. The checked-in configuration sets the frontend build command and Python 3.13.
-3. Leave the dashboard build and output overrides at their defaults. Enable **Automatically expose System Environment Variables**. The server uses the Vercel deployment and production hostnames to validate requests. For a custom domain, add its hostname in `SPELLCONTEXT_DEPLOY_HOSTS`. Use a comma-separated list for multiple hostnames, without a scheme or path.
-4. Deploy the project, then open its root page. Switch the interface to **العربية** and try the English sentence `I walked acress the street.`. The editor should underline `acress`. After selecting it and running the analysis, M2 should suggest `across`. Open `/api/health` on the same deployment and check that `status` is `ready` and `model_mode` is `demo`.
+1. Import the `mohammed18salah/SpellContext` GitHub repository into Vercel. Use the repository root as the **Root Directory**.
+2. Set the project’s **Framework Preset** to **Services**. Leave the dashboard build and output overrides at their defaults so each service uses the settings in `vercel.json`.
+3. Deploy the project. Open `/api/health` and check for `"status": "ready"` and `"model_mode": "demo"`. Open the homepage, switch to **العربية**, and try `I walked acress the street.`. Select the underlined word and run the analysis. M2 should suggest `across`.
 
-The production build uses the committed npm lockfile and serves the React frontend, FastAPI, and the interactive API documentation at `/docs` from the same URL. The hosted entrypoint uses the project-authored demo vocabulary and previously published aggregate research assets. This hosted vocabulary is deliberately small. Local reconstruction instructions are in the [reproducibility guide](REPRODUCIBILITY.md).
+The public `frontend` service serves React, its static files, and a Node function. The function handles `/api/*`, `/docs`, and `/openapi.json`, and calls the internal `backend` service through `SPELLCONTEXT_BACKEND_URL`. Vercel injects this URL into the function at runtime. Leave that variable unset in the dashboard and in local environment files. FastAPI uses a small demo vocabulary and published aggregate research assets. [Vercel Services](https://vercel.com/docs/services) · [Reproducibility guide](REPRODUCIBILITY.md)
 
-[FastAPI on Vercel](https://vercel.com/docs/frameworks/backend/fastapi) · [Vercel system environment variables](https://vercel.com/docs/environment-variables/system-environment-variables)
+## Local Services test
+
+Install the frontend and Python dependencies from the repository root. Use a root `.venv` for the Python interpreter that the local runner starts. Open that environment before installing the Python dependencies.
+
+```sh
+npm ci --prefix app/frontend --include=dev
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r app/backend/requirements.txt
+npx vercel@latest dev --local
+```
+
+In PowerShell, activate the environment with `.\.venv\Scripts\Activate.ps1` or install with `.\.venv\Scripts\python.exe -m pip install -r app/backend/requirements.txt`.
+
+Open the URL printed by the CLI and check the homepage, `/api/health`, and `/docs`. The local CLI supplies the binding automatically. For the standalone app workflow that uses Vite and Uvicorn, see the [application guide](APPLICATION.md).

@@ -1,12 +1,33 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "fastapi",
-  "buildCommand": "npm ci --prefix app/frontend --include=dev && npm run build --prefix app/frontend && node app/frontend/scripts/stage-api-docs.mjs",
-  "functions": {
-    "main.py": {
-      "maxDuration": 30,
-      "includeFiles": "{app/frontend/dist/**,assets/figures/**,results/public_evidence.json,src/spellcontext/**}",
-      "excludeFiles": "{app/frontend/node_modules/**,app/frontend/src/**,app/frontend/tests/**,app/backend/tests/**,tests/**}"
+  "services": {
+    "frontend": {
+      "root": "app/frontend",
+      "framework": "vite",
+      "installCommand": "npm ci --include=dev",
+      "buildCommand": "npm run build && node scripts/stage-api-docs.mjs",
+      "devCommand": "npm run dev:vercel",
+      "bindings": [
+        { "type": "service", "service": "backend", "format": "url", "env": "SPELLCONTEXT_BACKEND_URL" }
+      ]
+    },
+    "backend": {
+      "root": ".",
+      "framework": "fastapi",
+      "entrypoint": "main:app",
+      "functions": {
+        "main.py": {
+          "maxDuration": 30,
+          "includeFiles": "{assets/figures/**,results/public_evidence.json,src/spellcontext/**}",
+          "excludeFiles": "{app/frontend/**,app/backend/tests/**,tests/**}"
+        }
+      }
     }
-  }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "frontend", "path": "/api/backend" } },
+    { "source": "/docs", "destination": { "service": "frontend", "path": "/api/backend" } },
+    { "source": "/openapi.json", "destination": { "service": "frontend", "path": "/api/backend" } },
+    { "source": "/(.*)", "destination": { "service": "frontend" } }
+  ]
 }

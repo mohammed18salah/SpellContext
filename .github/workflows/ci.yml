@@ -36,4 +36,5 @@ jobs:
           package-manager-cache: false
       - run: npm ci
       - run: npm test
+      - run: node --test tests/backend-proxy.test.mjs
       - run: npm run build

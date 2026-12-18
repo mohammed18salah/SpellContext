@@ -40,7 +40,7 @@ In a second terminal run npm run dev --prefix app/frontend. Open the [interface]
 
 ## Deploy from GitHub
 
-Import this repository into Vercel using the repository root and the FastAPI preset. The included configuration builds the React interface and serves it with the demo API from the same URL. [Vercel deployment guide](docs/VERCEL.md)
+Import this repository into Vercel using the repository root and the Services preset. Public requests use the React service and its API function. The function calls the private FastAPI demo service through a Vercel binding. [Vercel deployment guide](docs/VERCEL.md)
 
 ## How it works
 
