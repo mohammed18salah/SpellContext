@@ -5,7 +5,7 @@
       "root": "app/frontend",
       "framework": "vite",
       "installCommand": "npm ci --include=dev",
-      "buildCommand": "npm run build && node scripts/stage-api-docs.mjs",
+      "buildCommand": "npm run build:vercel",
       "devCommand": "npm run dev:vercel",
       "bindings": [
         { "type": "service", "service": "backend", "format": "url", "env": "SPELLCONTEXT_BACKEND_URL" }

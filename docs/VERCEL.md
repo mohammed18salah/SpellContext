@@ -6,6 +6,8 @@
 
 The public `frontend` service serves React, its static files, and a Node function. The function handles `/api/*`, `/docs`, and `/openapi.json`, and calls the internal `backend` service through `SPELLCONTEXT_BACKEND_URL`. Vercel injects this URL into the function at runtime. Leave that variable unset in the dashboard and in local environment files. FastAPI uses a small demo vocabulary and published aggregate research assets. [Vercel Services](https://vercel.com/docs/services) · [Reproducibility guide](REPRODUCIBILITY.md)
 
+The frontend build emits its static files and the API function through Vercel's Build Output API. If the homepage loads while `/api/health` returns a platform-level 404, inspect the deployment's build list and check that it contains the frontend API function and the private FastAPI function. [Build Output API](https://vercel.com/docs/build-output-api)
+
 ## Local Services test
 
 Install the frontend and Python dependencies from the repository root. Use a root `.venv` for the Python interpreter that the local runner starts. Open that environment before installing the Python dependencies.
