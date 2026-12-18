@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this software, cite it using the metadata below."
+title: "SpellContext"
+type: software
+authors:
+  - name: "SpellContext contributors"
+version: "1.0.0"
+repository-code: "https://github.com/mohammed18salah/SpellContext"
+license: MIT
+keywords:
+  - spelling correction
+  - noisy channel
+  - bigram
+  - Damerau-Levenshtein
